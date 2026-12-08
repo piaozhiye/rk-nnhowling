@@ -1,0 +1,26 @@
+# Build & staging artifacts
+test/build/
+test/build_*/
+test/install/
+test/CMakeFiles/
+test/CMakeCache.txt
+test/cmake_install.cmake
+test/Makefile
+
+# Temporary / local outputs
+out_*.pcm
+test/out_*.pcm
+*.o
+*.a
+*.log
+*.swp
+.DS_Store
+
+# Proprietary SDK libraries, headers, models & docs (obtain from Rockchip)
+arm64/
+arm32/
+docs/
+
+# Local docs / archives not intended for public repo
+*.pdf
+*.zip
