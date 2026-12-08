@@ -1,0 +1,157 @@
+{
+    "howling_configs": {
+        "drop_ref_chan": 0,
+        "pre_gain": 0,
+        "notch": {
+            "status": "disable",
+            "div_num": 3,
+            "fine_tune": 1,
+            "energy_threshold": -50,
+            "freq_div": [
+                100,
+                1600,
+                8000,
+                14000
+            ],
+            "paverage_threshold": [
+                8,
+                8,
+                5,
+                10
+            ],
+            "pneibor_threshold": [
+                -1,
+                -1,
+                -1
+            ],
+            "neibor_width": [
+                5,
+                8,
+                10
+            ],
+            "pfund_threshold": [
+                10,
+                10,
+                5
+            ],
+            "fund_start": 80,
+            "fund_end": 1000,
+            "persist_frame": 5,
+            "detect_frame": 3,
+            "gain_apply_frame": 32,
+            "notch_apply_frame": 32,
+            "sfreq_num": 20,
+            "notch_mode": 5,
+            "freqwidth": 50,
+            "notch_gain": -20,
+            "post_gain": -60,
+            "reserve": [
+                -20,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "shift": {
+            "status": "disable",
+            "shift_mode": 1,
+            "fir_filter_tap": 151,
+            "shift_freq": -5
+        },
+        "vc": {
+            "status": "disable",
+            "fs_ratio": 0.75,
+            "freq_apply": 0
+        },
+        "af": {
+            "status": "disable",
+            "filter_len": 4,
+            "delay_len": 1,
+            "af_ref_threshold": 10,
+            "af_mic_threshold": 10,
+            "jump_len": 0,
+            "start_freq": 200,
+            "end_freq": 6000,
+            "adapt_rate": 0.15,
+            "auto_adapted": 1,
+            "dual_filter": 0
+        },
+        "pf": {
+            "status": "disable",
+            "fast_filter_len": 3,
+            "delay_len": 0,
+            "start_freq": 500,
+            "end_freq": 16000,
+            "alpha": 0.995
+        },
+        "aes": {
+            "status": "disable",
+            "Beta_Up": 0.001,
+            "Beta_Down": 0.002,
+            "Beta_Up_Low": 0.001,
+            "Beta_Down_Low": 0.002,
+            "low_freq": 1000,
+            "high_freq": 3750,
+            "start_freq": 0,
+            "end_freq": 400,
+            "THD_Flag": 0,
+            "HARD_Flag": 0,
+            "LimitRatio": [
+                [
+                    1.0,
+                    0.5,
+                    0.5
+                ],
+                [
+                    1.0,
+                    0.8,
+                    0.6
+                ]
+            ]
+        },
+        "nn_mask": {
+            "status": "enable",
+            "model_path": "model/sequnet_freq_howling_100m_f32.bin"
+        },
+        "hpf": {
+            "status": "enable",
+            "fc": 120,
+            "bw": 1
+        },
+        "nlp": {
+            "status": "disable",
+            "alpha": 0.3
+        },
+        "limit": {
+            "status": "enable",
+            "p_limit": [
+                200,
+                0,
+                200,
+                0,
+                0,
+                5
+            ],
+            "graph_x": [
+                -35,
+                -25,
+                -10,
+                -2,
+                6
+            ],
+            "graph_y": [
+                -40,
+                -25,
+                -10,
+                -3,
+                0
+            ]
+        }
+    }
+}

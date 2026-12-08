@@ -52,4 +52,34 @@ if (NOT ANDROID)
     set_target_properties(nnhowling2_demo nnhowling2_demo_arm PROPERTIES
         BUILD_RPATH "\$ORIGIN;\$ORIGIN/lib"
         INSTALL_RPATH "\$ORIGIN;\$ORIGIN/lib")
+
+    # 可选：若提供 ALSA 头文件和 libasound.so，则编译实时全双工 ALSA 测试程序
+    set(ALSA_SYSROOT "" CACHE PATH "Optional sysroot containing usr/include/alsa and usr/lib/libasound.so")
+    set(_ALSA_INC_HINTS "")
+    set(_ALSA_LIB_HINTS "")
+    if (ALSA_SYSROOT)
+        list(APPEND _ALSA_INC_HINTS "${ALSA_SYSROOT}/usr/include" "${ALSA_SYSROOT}/include")
+        list(APPEND _ALSA_LIB_HINTS "${ALSA_SYSROOT}/usr/lib" "${ALSA_SYSROOT}/lib")
+    endif()
+    find_path(ALSA_INCLUDE_DIR NAMES alsa/asoundlib.h HINTS ${_ALSA_INC_HINTS} NO_DEFAULT_PATH)
+    find_library(ALSA_LIBRARY NAMES asound HINTS ${_ALSA_LIB_HINTS} NO_DEFAULT_PATH)
+    if (NOT ALSA_INCLUDE_DIR)
+        find_path(ALSA_INCLUDE_DIR NAMES alsa/asoundlib.h)
+    endif()
+    if (NOT ALSA_LIBRARY)
+        find_library(ALSA_LIBRARY NAMES asound)
+    endif()
+
+    if (ALSA_INCLUDE_DIR AND ALSA_LIBRARY)
+        message(STATUS "ALSA found: ${ALSA_LIBRARY} (building nnhowling2_demo_alsa)")
+        add_executable(nnhowling2_demo_alsa "${CMAKE_CURRENT_SOURCE_DIR}/Main_alsa.c")
+        target_include_directories(nnhowling2_demo_alsa PRIVATE "${ALSA_INCLUDE_DIR}")
+        target_link_libraries(nnhowling2_demo_alsa
+            rkaudio_nnhowling rkaudio_common "${ALSA_LIBRARY}" ${PLATFORM_EXTRA_LIBS})
+        set_target_properties(nnhowling2_demo_alsa PROPERTIES
+            BUILD_RPATH "\$ORIGIN;\$ORIGIN/lib"
+            INSTALL_RPATH "\$ORIGIN;\$ORIGIN/lib")
+    else()
+        message(STATUS "ALSA not found; skipping nnhowling2_demo_alsa (pass -DALSA_SYSROOT=... to enable)")
+    endif()
 endif()

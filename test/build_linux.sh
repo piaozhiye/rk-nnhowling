@@ -13,6 +13,8 @@ set -euo pipefail
 #   CC_BIN         Full path to C cross-compiler
 #   TARGET_CPU     Target CPU for -mcpu (default: cortex-a53, e.g. RK3562)
 #   SDK_DIR        Path to prebuilt arm64 SDK dir (default: ../arm64)
+#   ALSA_SYSROOT   Optional aarch64 sysroot containing ALSA headers & libasound.so
+#                  (enables building nnhowling2_demo_alsa)
 #   BUILD_JOBS     Parallel build jobs (default: nproc)
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -75,19 +77,28 @@ echo "Build dir:   ${BUILD_DIR}"
 echo "Install dir: ${INSTALL_DIR}"
 echo "============================================"
 
+CMAKE_EXTRA_ARGS=()
+if [ -n "${ALSA_SYSROOT:-}" ]; then
+    CMAKE_EXTRA_ARGS+=(-DALSA_SYSROOT="${ALSA_SYSROOT}")
+fi
+
 cmake -S "${SCRIPT_DIR}" -B "${BUILD_DIR}" \
     -DCMAKE_SYSTEM_NAME=Linux \
     -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
     -DCMAKE_C_COMPILER="${CC_BIN}" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_FLAGS="-O3 -march=armv8-a+crc -mcpu=${TARGET_CPU} -funwind-tables -fPIC" \
-    -DRKAUDIO_INSTALL_DIR="${SDK_DIR}"
+    -DRKAUDIO_INSTALL_DIR="${SDK_DIR}" \
+    "${CMAKE_EXTRA_ARGS[@]}"
 
 cmake --build "${BUILD_DIR}" -j"${BUILD_JOBS}"
 
 mkdir -p "${INSTALL_DIR}/lib" "${INSTALL_DIR}/model"
 install -m 755 "${BUILD_DIR}/nnhowling2_demo_arm" "${INSTALL_DIR}/"
 install -m 755 "${BUILD_DIR}/nnhowling2_demo" "${INSTALL_DIR}/"
+if [ -f "${BUILD_DIR}/nnhowling2_demo_alsa" ]; then
+    install -m 755 "${BUILD_DIR}/nnhowling2_demo_alsa" "${INSTALL_DIR}/"
+fi
 install -m 755 "${SDK_DIR}/lib"/librkaudio_*.so "${INSTALL_DIR}/lib/"
 install -m 644 "${SDK_DIR}/config_howling.json" "${INSTALL_DIR}/"
 install -m 644 "${SDK_DIR}/model"/* "${INSTALL_DIR}/model/"
@@ -95,3 +106,6 @@ install -m 644 "${SDK_DIR}/model"/* "${INSTALL_DIR}/model/"
 echo ""
 echo "Build completed: ${INSTALL_DIR}"
 echo "  Binaries: nnhowling2_demo_arm (recommended), nnhowling2_demo"
+if [ -f "${INSTALL_DIR}/nnhowling2_demo_alsa" ]; then
+    echo "            nnhowling2_demo_alsa (real-time ALSA 2mic+2ref)"
+fi
