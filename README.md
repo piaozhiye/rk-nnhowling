@@ -107,6 +107,9 @@ adb shell "cd /userdata/nnhowling2_test && ./nnhowling2_demo_arm manbuzhe_1mic_6
 
 # 2mic + 6ref（总通道=8，参考通道=6，mic 在前 ref_pos=1）
 adb shell "cd /userdata/nnhowling2_test && ./nnhowling2_demo_arm manbuzhe_2mic_6ref.pcm out_2mic_arm.pcm config_howling.json 8 6 1"
+
+# 使用 NNHowling2（AI 啸叫抑制）需要授权，未授权无法运行；可通过第 7 个参数指定授权文件路径（不传默认读取 /data/key.lic）
+adb shell "cd /userdata/nnhowling2_test && ./nnhowling2_demo_arm manbuzhe_1mic_6ref.pcm out_arm.pcm config_howling.json 7 6 1 /userdata/nnhowling2_test/key_howling.lic"
 ```
 
 ### 2. 实时全双工 ALSA 2mic+2ref 闭环验证
@@ -130,7 +133,14 @@ adb shell "cd /userdata/nnhowling2_test && ./nnhowling2_demo_alsa -c hw:0,0 -p h
 - `-C <ch>` / `-R <ref>` / `-O <play_ch>`：采集总通道（默认 4）、参考通道（默认 2）、播放通道（默认 2；当 `src_chan=1` 时自动复制为 2ch 播放）
 - `-P <0|1>`：`1` = mic 在前 ref 在后（默认），`0` = ref 在前 mic 在后
 - `--period <n>` / `--periods <n>`：ALSA 周期帧数（96 的倍数，推荐 192）与缓冲周期数（默认 4）
+- `--license <path>`：可选，指定授权文件路径（通过 `rkaudio_howling_param_license_path_set()` 传入；不传则默认读取 `/data/key.lic`）
 - `--gain <dB>`：软件输出增益；`--dump-in` / `--dump-out`：可选同时录制原始 4ch 输入和输出 PCM
+
+### 3. 授权说明
+
+使用 NNHowling2（AI 啸叫抑制）需要向瑞芯微申请设备授权，**没有授权无法启用 AI 啸叫抑制**（初始化会返回失败）：
+- **自定义授权路径**：在调用 `rkaudio_howling_init()` 之前调用 `rkaudio_howling_param_license_path_set(param, license_path)`（`test/Main.c`、`test/Main_arm.c`、`test/Main_alsa.c` 均已提供调用示例）。
+- **默认路径**：未指定时默认读取板端 `/data/key.lic`。
 
 ---
 

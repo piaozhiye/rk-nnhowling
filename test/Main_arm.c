@@ -17,6 +17,7 @@ static double elapsed_ms(const struct timespec *b, const struct timespec *e) {
 
 int main(int argc, char **argv) {
     int channels = 1, ref_chan = 0, ref_pos = 1;
+    char *license_path = NULL;
     int src_chan, frame_in, frame_out;
     int16_t *in = NULL, *out = NULL;
     void *st = NULL;
@@ -26,14 +27,15 @@ int main(int argc, char **argv) {
     uint64_t calls = 0;
     double max_call_ms = 0.0;
 
-    if (argc < 4 || argc > 7) {
+    if (argc < 4 || argc > 8) {
         fprintf(stderr, "usage: %s INPUT.pcm OUTPUT.pcm CONFIG.json "
-                        "[channels=1] [ref_chan=0] [ref_pos=1]\n", argv[0]);
+                        "[channels=1] [ref_chan=0] [ref_pos=1] [license_path]\n", argv[0]);
         return 2;
     }
     if (argc >= 5) channels = atoi(argv[4]);
     if (argc >= 6) ref_chan = atoi(argv[5]);
     if (argc >= 7) ref_pos = atoi(argv[6]);
+    if (argc >= 8) license_path = argv[7];
     if (channels < 1 || ref_chan < 0 || ref_chan >= channels ||
         (ref_pos != 0 && ref_pos != 1)) {
         fprintf(stderr, "invalid channel config\n");
@@ -48,6 +50,10 @@ int main(int argc, char **argv) {
     if (!param) return 3;
     param->uri = argv[3];
     param->ref_pos = (float)ref_pos;
+    /* 设置授权文件路径；为 NULL 时使用库内默认路径 */
+    if (license_path) {
+        rkaudio_howling_param_license_path_set(param, license_path);
+    }
     st = rkaudio_howling_init(48000, 16, src_chan, ref_chan, param);
     if (!st) { fprintf(stderr, "init failed\n"); return 3; }
 

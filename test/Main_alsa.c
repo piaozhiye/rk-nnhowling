@@ -57,6 +57,7 @@ static void usage(const char *prog) {
             "  --periods <n>    ALSA buffer period count (default: 4)\n"
             "  --gain <dB>      Output software gain in dB (default: 0.0)\n"
             "  --bypass         Bypass NNHowling2 (copy mic channels directly for A/B test)\n"
+            "  --license <path> Optional auth license file path (default: /data/key.lic)\n"
             "  --dump-in <pcm>  Dump raw capture PCM (C ch, 48kHz, S16_LE)\n"
             "  --dump-out <pcm> Dump processed output PCM (src ch, 48kHz, S16_LE)\n"
             "  -h, --help       Show this help\n",
@@ -191,6 +192,7 @@ int main(int argc, char **argv) {
     const char *cap_dev = "hw:0,0";
     const char *play_dev = "hw:0,0";
     const char *cfg_path = "config_howling.json";
+    const char *license_path = NULL;
     const char *dump_in_path = NULL;
     const char *dump_out_path = NULL;
     int channels = 4;
@@ -229,6 +231,8 @@ int main(int argc, char **argv) {
             gain_db = atof(argv[++i]);
         } else if (strcmp(argv[i], "--bypass") == 0) {
             bypass = 1;
+        } else if (strcmp(argv[i], "--license") == 0 && i + 1 < argc) {
+            license_path = argv[++i];
         } else if (strcmp(argv[i], "--dump-in") == 0 && i + 1 < argc) {
             dump_in_path = argv[++i];
         } else if (strcmp(argv[i], "--dump-out") == 0 && i + 1 < argc) {
@@ -271,6 +275,9 @@ int main(int argc, char **argv) {
         }
         howling_param->uri = (char *)cfg_path;
         howling_param->ref_pos = (float)ref_pos;
+        if (license_path) {
+            rkaudio_howling_param_license_path_set(howling_param, (char *)license_path);
+        }
         howling_st = rkaudio_howling_init(SAMPLE_RATE, 16, src_chan, ref_chan, howling_param);
         if (!howling_st) {
             fprintf(stderr, "rkaudio_howling_init failed (config=%s)\n", cfg_path);

@@ -36,12 +36,13 @@ typedef struct Pipeline {
 static void usage(const char *program) {
     fprintf(stderr,
             "usage: %s INPUT.pcm OUTPUT.pcm CONFIG.json [channels=1] "
-            "[ref_chan=0] [ref_pos=1]\n"
+            "[ref_chan=0] [ref_pos=1] [license_path]\n"
             "  fixed format: 48000 Hz, signed 16-bit little-endian, interleaved\n"
             "  CONFIG.json: howling_configs (nn_mask.model_path, etc.)\n"
             "  channels:  total input channels\n"
             "  ref_chan:  reference channel count (source = channels - ref_chan)\n"
-            "  ref_pos:   layout, 1=mic-first/ref-last, 0=ref-first/mic-last\n",
+            "  ref_pos:   layout, 1=mic-first/ref-last, 0=ref-first/mic-last\n"
+            "  license_path: optional auth license file path (NULL=default)\n",
             program);
 }
 
@@ -73,6 +74,7 @@ int main(int argc, char **argv) {
     int source_channels;
     int ref_chan;
     int ref_pos;
+    char *license_path = NULL;
     Pipeline pipe;
     FILE *input = NULL;
     FILE *output = NULL;
@@ -91,13 +93,14 @@ int main(int argc, char **argv) {
 
     memset(&pipe, 0, sizeof(pipe));
 
-    if (argc < 4 || argc > 7) {
+    if (argc < 4 || argc > 8) {
         usage(argv[0]);
         return 2;
     }
     channels = argc >= 5 ? atoi(argv[4]) : 1;
     ref_chan = argc >= 6 ? atoi(argv[5]) : 0;
     ref_pos = argc >= 7 ? atoi(argv[6]) : 1;
+    license_path = argc >= 8 ? argv[7] : NULL;
     if (channels < 1 || channels > 16 || ref_chan < 0 ||
         ref_chan >= channels || (ref_pos != 0 && ref_pos != 1)) {
         usage(argv[0]);
@@ -141,6 +144,10 @@ int main(int argc, char **argv) {
         param->uri = argv[3];
         param->ref_pos = (float)ref_pos;
         param->ref_chan = ref_chan;
+        /* 设置授权文件路径；为 NULL 时使用库内默认路径 */
+        if (license_path) {
+            rkaudio_howling_param_license_path_set(param, license_path);
+        }
         pipe.short2.stream_param = param;
     }
     pipe.short2.stream = rkaudio_howling_init(
